@@ -48,12 +48,14 @@ jobs:
           git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers /opt/vulkan-headers
           git config --global --add safe.directory '*'
 
-      - uses: actions/cache@v4
+      # Restore and save separately, so a failed build still keeps what it compiled (the first
+      # build compiles DXC from source, which takes hours).
+      - uses: actions/cache/restore@v4
         with:
           path: |
             .ccache
             .cpm-cache
-          key: thor-arm64-${{ github.sha }}
+          key: thor-arm64-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: thor-arm64-
 
       - name: Configure
@@ -78,6 +80,14 @@ jobs:
         run: |
           thor/ci-step.sh "Build" cmake --build build --target courage -j"$(nproc)"
           ccache -s | tail -5
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            .ccache
+            .cpm-cache
+          key: thor-arm64-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Bundle
         run: thor/ci-step.sh "Bundle" thor/make-bundle.sh build out
