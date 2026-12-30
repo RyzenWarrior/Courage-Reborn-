@@ -237,10 +237,15 @@ void computeCanvas(u32& canvasW, u32& canvasH) {
 }  // namespace
 
 void beginHudCapture() {
-    s_bottomHelper = bottomHelperChosen() && getSettings().game.dualScreen.getValue();
-    const bool wanted = s_bottomHelper && s_displayAvailable;
+    // The helper is used only on systems with a bottom screen to put it on (ArmadaOS, or
+    // CR_BOTTOM=helper); it is started and stopped with the setting.
+    s_bottomHelper = bottomHelperChosen();
+    const bool wanted =
+        s_bottomHelper && getSettings().game.dualScreen.getValue() && s_displayAvailable;
     const bool enabled = wanted && isEnabled();
-    updateBottomHelper(wanted);
+    if (s_bottomHelper) {
+        updateBottomHelper(wanted);
+    }
     s_active = enabled;
     // Boot/loading: keep the second screen on the splash until the dashboard has real content;
     // leaving gameplay (quit to title, game over) re-arms it.
