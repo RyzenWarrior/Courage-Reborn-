@@ -1,6 +1,7 @@
 [submodule "pc/external/rainfall"]
 	path = pc/external/rainfall
-	url = https://github.com/Linifadomra/rainfall
+	url = https://github.com/RyzenWarrior/rainfall
+	branch = thor-arm64
 [submodule "pc/external/siphon"]
 	path = pc/external/siphon
 	url = https://github.com/linifadomra/Siphon

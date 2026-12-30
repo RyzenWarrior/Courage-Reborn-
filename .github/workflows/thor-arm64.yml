@@ -1,0 +1,102 @@
+name: Courage Reborn Linux ARM64 (Thor)
+
+# Linux ARM64 build for the AYN Thor on ArmadaOS: the same build as the project's linux-x64
+# docker service (Debian 13, clang + libc++, mold), on a native ARM64 runner. Microsoft publishes
+# no ARM64 Linux DXC, so Rainfall (RyzenWarrior/rainfall, thor-arm64) builds the vendored one from
+# source; ccache keeps later builds short. Packaged as a self-contained folder (thor/make-bundle.sh)
+# and checked on Fedora, the base of ArmadaOS.
+
+on:
+  push:
+    branches: [thor-arm64]
+  workflow_dispatch:
+
+concurrency:
+  group: thor-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 330
+    container: debian:13
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 4G
+      CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+    steps:
+      - name: Tools for checkout
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build dependencies (as docker/Dockerfile)
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          thor/ci-step.sh "apt install" apt-get install -y -qq --no-install-recommends \
+            clang lld libc++-dev libc++abi-dev xz-utils make cmake ninja-build pkg-config \
+            libgl-dev libglu1-mesa-dev libgles-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxss-dev libxtst-dev libxfixes-dev libwayland-dev libxkbcommon-dev wayland-protocols \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev libzstd-dev libffi-dev \
+            git curl zip ccache mold bison flex libssl-dev unzip wget file patch python3 python3-yaml \
+            python3-pip llvm nodejs patchelf binutils
+          thor/ci-step.sh "libclang" pip install --break-system-packages --no-cache-dir libclang==18.1.1
+          curl -sSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.3.14/bun-linux-aarch64.zip
+          unzip -q /tmp/bun.zip -d /tmp && install -m 755 /tmp/bun-linux-aarch64/bun /usr/local/bin/bun
+          git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers /opt/vulkan-headers
+          git config --global --add safe.directory '*'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .ccache
+            .cpm-cache
+          key: thor-arm64-${{ github.sha }}
+          restore-keys: thor-arm64-
+
+      - name: Configure
+        run: |
+          thor/ci-step.sh "Configure" docker/configure.sh build -S pc -G Ninja \
+            -DCPM_SOURCE_CACHE="$CPM_SOURCE_CACHE" \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
+            "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSDL_X11_XFIXES=OFF \
+            -DPC_MOD=ON \
+            -DCR_AUGMENT_MANIFEST=ON \
+            -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+            -DCMAKE_C_FLAGS=-Wno-unknown-warning-option
+
+      - name: Build
+        run: |
+          thor/ci-step.sh "Build" cmake --build build --target courage -j"$(nproc)"
+          ccache -s | tail -5
+
+      - name: Bundle
+        run: thor/ci-step.sh "Bundle" thor/make-bundle.sh build out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CourageReborn-aarch64
+          path: out/CourageReborn-aarch64.tar.gz
+          if-no-files-found: error
+
+  fedora:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: thor
+      - uses: actions/download-artifact@v4
+        with:
+          name: CourageReborn-aarch64
+      - name: Check the bundle on Fedora
+        run: |
+          thor/ci-step.sh "Bundle on Fedora" docker run --rm -v "$PWD/thor:/t:ro" -v "$PWD:/b:ro" \
+            fedora:latest sh /t/test-in-container.sh /b/CourageReborn-aarch64.tar.gz
