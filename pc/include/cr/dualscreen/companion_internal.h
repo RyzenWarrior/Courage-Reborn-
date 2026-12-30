@@ -14,6 +14,7 @@
 //   companion.cpp         dashboard composition, public API, and the
 //                         definitions of all shared state below
 
+#include "JSystem/J2DGraph/J2DGrafContext.h"
 #include <atomic>
 #include <mutex>
 #include <cstdint>
