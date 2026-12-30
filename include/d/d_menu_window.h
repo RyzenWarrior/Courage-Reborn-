@@ -205,6 +205,10 @@ public:
     bool isAnyMenuActive() const { return mMenuProc != NO_MENU; }
 #endif
 
+#if PLATFORM_PC
+    dMenu_Fmap_c* getMenuFmap() { return mpMenuFmap; }  // dual-screen companion
+    dMenu_Dmap_c* getMenuDmap() { return mpMenuDmap; }
+#endif
 private:
     /* 0x0FC */ int field_0xfc;
     /* 0x100 */ JKRExpHeap* mpHeap;

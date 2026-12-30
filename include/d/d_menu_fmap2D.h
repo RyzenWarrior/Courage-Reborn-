@@ -304,6 +304,9 @@ class dMenu_Fmap2DTop_c : public dDlst_base_c {
 public:
     dMenu_Fmap2DTop_c(JKRExpHeap*, STControl*);
     void _execute();
+#if PLATFORM_PC
+    const char* getButtonLabel(int i_which);  // dual-screen companion: 0 = A, 1 = B; NULL if hidden
+#endif
     void setAllAlphaRate(f32, bool);
     void btkAnimeLoop(J2DAnmTextureSRTKey*, f32);
     void setMoyaAlpha(u8);

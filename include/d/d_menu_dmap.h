@@ -79,6 +79,9 @@ public:
     void setAButtonString(u32);
     void setBButtonString(u32);
     void setCButtonString(u32);
+#if PLATFORM_PC
+    const char* getButtonLabel(int i_which);  // dual-screen companion: 0 = A, 1 = B
+#endif
     void setJButtonString(u32);
     void createExplain();
     void deleteExplain();
@@ -251,6 +254,9 @@ public:
     u16 getCMessageNum() { return mCMessageNum; }
 
     static dMenu_Dmap_c* myclass;
+#if PLATFORM_PC
+    dMenu_DmapBg_c* getDrawBg() { return mpDrawBg; }  // dual-screen companion
+#endif
 
 private:
     /* 0x004 */ dMenu_DmapMapCtrl_c* mMapCtrl;

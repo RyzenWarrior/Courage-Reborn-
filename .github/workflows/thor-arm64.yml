@@ -60,6 +60,7 @@ jobs:
 
       - name: Configure
         run: |
+          thor/prepare.sh
           thor/ci-step.sh "Configure" docker/configure.sh build -S pc -G Ninja \
             -DCPM_SOURCE_CACHE="$CPM_SOURCE_CACHE" \
             -DCMAKE_C_COMPILER=/usr/bin/clang \

@@ -3,6 +3,9 @@
  * Main UI handler
  */
 
+#if PLATFORM_PC
+#include "cr/dualscreen/companion.h"
+#endif
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_meter2.h"
@@ -318,6 +321,10 @@ int dMeter2_c::_execute() {
 }
 
 int dMeter2_c::_draw() {
+#if PLATFORM_PC
+    // Dual-screen companion's dungeon-map render pass (self-gated).
+    dusk::companion::dmapUpdate();
+#endif
     if (mpMap != NULL) {
         mpMap->_draw();
     }

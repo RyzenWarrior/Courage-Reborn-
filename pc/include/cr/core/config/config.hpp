@@ -378,6 +378,20 @@ struct FreecamConfig {
     }
 };
 
+/* Dual screen (AYN Thor bottom screen; see pc/src/dualscreen) */
+struct DualScreenConfig {
+    const char* header = "dualscreen";
+    ConfigEntry<bool> enabled = configEntry("enabled", true);
+    /** 0 = Cinematic (HUD moves to the bottom screen), 1 = Functional (HUD stays on top). */
+    ConfigEntry<int>  hud_mode = configEntry("hud_mode", 1);
+    ConfigEntry<bool> haptics = configEntry("haptics", true);
+    ConfigEntry<bool> swap = CONFIG_ENTRY_BOOLEAN("swap");
+
+    auto entries() {
+        return std::tie(enabled, hud_mode, haptics, swap);
+    }
+};
+
 /* Cosmetics */
 struct CosmeticsConfig {
     const char* header = "cosmetics";
@@ -460,6 +474,7 @@ public:
     static CosmeticsConfig cosmetics;
     static UpdaterConfig updater;
     static FreecamConfig freecam;
+    static DualScreenConfig dualscreen;
     
     /* Enum <-> String Helpers */
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode

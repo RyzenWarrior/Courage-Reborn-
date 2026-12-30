@@ -29,6 +29,8 @@ objcopy --only-keep-debug --compress-debug-sections=zstd "$BUILD/CourageReborn" 
 objcopy --strip-debug --add-gnu-debuglink="$OUT/CourageReborn.debug" "$BUILD/CourageReborn" "$BIN/CourageReborn"
 chmod +x "$BIN/CourageReborn"
 [[ -f "$BUILD/augment.bin" ]] && cp "$BUILD/augment.bin" "$BIN/" || echo "make-bundle: note: no augment.bin (mod hooks unavailable)" >&2
+# The bottom-screen window for dual-screen handhelds (looked for next to the game).
+[[ -x "$BUILD/courage-bottom" ]] && cp "$BUILD/courage-bottom" "$BIN/" || echo "make-bundle: note: no courage-bottom (no bottom screen)" >&2
 [[ -d "$BUILD/ui" ]] && cp -r "$BUILD/ui" "$BIN/ui" || echo "make-bundle: note: no ui/ folder" >&2
 if [[ -d "$BUILD/_deps" ]]; then
   find "$BUILD/_deps" \( -name "*.so" -o -name "*.so.*" \) -type f | while read -r so; do cp -Ln "$so" "$LIB/" 2>/dev/null || true; done

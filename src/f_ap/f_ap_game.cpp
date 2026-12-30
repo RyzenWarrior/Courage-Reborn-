@@ -1,3 +1,6 @@
+#if PLATFORM_PC
+#include "cr/dualscreen/dualscreen.h"
+#endif
 #include "f_ap/f_ap_game.h"
 #include "SSystem/SComponent/c_counter.h"
 #include "f_op/f_op_camera_mng.h"
@@ -730,6 +733,9 @@ void fapGm_Execute() {
     JUTDbPrint::getManager()->setCharColor(g_HIO.mColor);
     #endif
 
+#if PLATFORM_PC
+    cr::dualscreen::gameFrame();  // dual-screen companion: taps, transform/warp buttons, sounds
+#endif
     fpcM_Management(NULL, fapGm_After);
     cCt_Counter(0);
 }

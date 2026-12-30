@@ -115,6 +115,10 @@ inline void mDoAud_seStart(u32 i_sfxID, const Vec* i_sePos, u32 param_2, s8 i_re
                                                -1.0f, -1.0f, 0);
 }
 
+#if PLATFORM_PC
+void mDoAud_seStartMenu(u32 i_sfxID);  // dual-screen companion (pc/src/dualscreen/glue.cpp)
+#endif
+
 inline void mDoAud_seStartLevel(u32 i_sfxID, const Vec* i_sePos, u32 param_2, s8 i_reverb) {
     Z2AudioMgr::getInterface()->seStartLevel(i_sfxID, i_sePos, param_2, i_reverb, 1.0f, 1.0f,
                                                     -1.0f, -1.0f, 0);

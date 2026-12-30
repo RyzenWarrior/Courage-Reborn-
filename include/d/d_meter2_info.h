@@ -69,6 +69,11 @@ public:
     void decMsgKeyWaitTimer();
     void getString(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_msgEntry);
     void getStringKana(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_msgEntry);
+#if PLATFORM_PC
+    // Dual-screen companion (pc/src/dualscreen/meter_access.cpp): a message's whole text,
+    // control codes stripped, bounded by i_cap.
+    void getStringFull(u32 i_stringID, char* o_string, int i_cap, int i_xyButton = 0);
+#endif
     void getStringKanji(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_msgEntry);
     f32 getStringLength(J2DTextBox* i_textbox, char* i_string);
     f32 getStringLength(JUTFont* i_font, f32 param_2, f32 param_3, char* i_string);
@@ -355,6 +360,17 @@ inline void dMeter2Info_getString(u32 i_stringID, char* o_string, JMSMesgEntry_c
 inline void dMeter2Info_getStringKanji(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_msgEntry) {
     g_meter2_info.getStringKanji(i_stringID, o_string, i_msgEntry);
 }
+
+#if PLATFORM_PC
+inline void dMeter2Info_getStringFull(u32 i_stringID, char* o_string, int i_cap, int i_xyButton = 0) {
+    g_meter2_info.getStringFull(i_stringID, o_string, i_cap, i_xyButton);
+}
+// Use-button bit of item button 0 = X, 1 = Y (2/3: Dusklight's extra slots, absent here).
+inline u16 dMeter2Info_useButtonBitForItemBtn(int i_btn) {
+    static const u16 bits[4] = {METER2_USEBUTTON_X, METER2_USEBUTTON_Y, 0, 0};
+    return bits[i_btn & 3];
+}
+#endif
 
 inline void dMeter2Info_getStringKana(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_msgEntry) {
     g_meter2_info.getStringKana(i_stringID, o_string, i_msgEntry);

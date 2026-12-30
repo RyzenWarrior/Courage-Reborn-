@@ -262,6 +262,10 @@ public:
      };
 
     static dMenu_Fmap_c* MyClass;
+#if PLATFORM_PC
+    dMenu_Fmap2DTop_c* getDraw2DTop() { return mpDraw2DTop; }  // dual-screen companion
+    bool isWarpMapMode() const { return mIsWarpMap; }
+#endif
 
 private:
     /* 0x004 */ JKRExpHeap* mpHeap;

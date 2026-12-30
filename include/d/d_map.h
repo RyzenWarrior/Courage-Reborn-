@@ -208,6 +208,9 @@ public:
     f32 getPackZ() const { return mPackZ; }
     f32 getTexelPerCm() const { return 1.0f / field_0x58; }
     u16 getTexSizeY() const { return mTexSizeY; }
+#if PLATFORM_PC
+    u16 getTexSizeX() const { return mTexSizeX; }  // dual-screen companion
+#endif
     f32 getRightEdgePlus() { return mRightEdgePlus; }
     f32 getPackX() const { return mPackX; }
     int getStayRoomNo() const { return mStayRoomNo; }

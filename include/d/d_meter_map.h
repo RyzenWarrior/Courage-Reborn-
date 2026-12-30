@@ -91,6 +91,9 @@ public:
 
     bool isDispPosInsideFlg() { return mMapIsInside != 0; }
     dMap_c* getMapPointer() { return mMap; }
+#if PLATFORM_PC
+    dMap_c* getDMap() { return mMap; }  // dual-screen companion
+#endif
     f32 getDrawPosX() const { return mDrawPosX; }
     f32 getDrawPosY() const { return mDrawPosY; }
     f32 getSizeW() const { return mSizeW; }

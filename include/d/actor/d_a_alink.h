@@ -1814,6 +1814,10 @@ public:
     int procCrouchInit();
     int procCrouch();
     int procCoMetamorphoseInit();
+    #if PLATFORM_PC
+    // Dual-screen companion (pc/src/dualscreen/glue.cpp): whether a quick transform is allowed now.
+    bool checkQuickTransformOK();
+    #endif
     int procCoMetamorphose();
     int procCoMetamorphoseOnlyInit();
     int procCoMetamorphoseOnly();

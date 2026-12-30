@@ -3,6 +3,9 @@
  * JUTGamePad Wrapper and Conversion
  */
 
+#if PLATFORM_PC
+#include "cr/dualscreen/companion.h"
+#endif
 #include "m_Do/machine.h" // IWYU pragma: keep
 
 #include "m_Do/m_Do_controller_pad.h"
@@ -103,6 +106,28 @@ void mDoCPd_c::read() {
         interface2++;
 #endif
     }
+
+#if PLATFORM_PC
+    // Dual-screen companion: its Z button and held X/Y buttons, injected at the pad so every
+    // consumer sees ordinary presses. Applied after the loop (a disconnected pad is zeroed);
+    // consumed even when not applied, so a press never waits for a later frame.
+    bool injectZ = dusk::companion::consumeZPress();
+    u32 holdMask = dusk::companion::padHoldMask();
+#if DEBUG
+    if (dComIfG_isDebugMode()) {
+        injectZ = false;
+        holdMask = 0;
+    }
+#endif
+    if (injectZ) {
+        m_cpadInfo[0].mButtonFlags |= PAD_TRIGGER_Z;
+        m_cpadInfo[0].mPressedButtonFlags |= PAD_TRIGGER_Z;
+    }
+    static u32 sPrevHoldMask;
+    m_cpadInfo[0].mButtonFlags |= holdMask;
+    m_cpadInfo[0].mPressedButtonFlags |= holdMask & ~sPrevHoldMask;
+    sPrevHoldMask = holdMask;
+#endif
 }
 
 #if PLATFORM_PC

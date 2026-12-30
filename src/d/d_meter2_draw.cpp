@@ -3297,6 +3297,19 @@ void dMeter2Draw_c::setButtonIconMidonaAlpha(u32 param_0) {
 void dMeter2Draw_c::setButtonIconAlpha(int i_no, u8 unused0, u32 unused1, bool unused2) {
     JUT_ASSERT(0, i_no < SELECT_MAX_e);
 
+#if PLATFORM_PC
+    // Dual-screen companion: dMeter2Info's use-button bits are only truthful between Link's
+    // execute and the reset at the end of the meter's execute, and the companion draws after
+    // that, so snapshot the item buttons' usability here (pc/src/dualscreen/meter_access.cpp).
+    if (i_no == 0) {
+        extern bool g_dualscreenItemUsable[4];
+        for (int b = 0; b < 4; b++) {
+            const u16 bit = dMeter2Info_useButtonBitForItemBtn(b);
+            g_dualscreenItemUsable[b] = bit != 0 && dMeter2Info_isUseButton(bit) != 0;
+        }
+    }
+#endif
+
     if (mpItemXY[i_no]->isVisible() || mpLightXY[i_no]->isVisible() ||
         mpButtonXY[i_no]->isVisible())
     {

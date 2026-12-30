@@ -349,6 +349,16 @@ if(CR_DISCORD_RPC)
     target_compile_definitions(courage PRIVATE CR_DISCORD_RPC=1)
 endif()
 
+# Dual-screen handhelds on Linux (AYN Thor, ArmadaOS): the bottom-screen window the game's
+# companion dashboard is shown in (pc/src/dualscreen, pc/tools/courage-bottom).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(courage-bottom tools/courage-bottom/courage_bottom.c)
+    target_include_directories(courage-bottom PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(courage-bottom PRIVATE SDL3::SDL3 ${CMAKE_DL_LIBS})
+    set_target_properties(courage-bottom PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    add_dependencies(courage courage-bottom)
+endif()
+
 target_link_libraries(courage PRIVATE
     siphon
     rainfall

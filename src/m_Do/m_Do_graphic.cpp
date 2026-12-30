@@ -6,6 +6,9 @@
 #include "m_Do/machine.h" // IWYU pragma: keep
 
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
+#if PLATFORM_PC
+#include "cr/dualscreen/dualscreen.h"
+#endif
 #include "JSystem/J2DGraph/J2DPrint.h"
 #include "JSystem/J3DGraphBase/J3DFifo.h"
 #include "JSystem/JAWExtSystem/JAWExtSystem.h"
@@ -2241,6 +2244,11 @@ int mDoGph_Painter() {
     captureScreenSetPort();
     #endif
 
+#if PLATFORM_PC
+    // Dual-screen companion (pc/src/dualscreen): input and state before the HUD...
+    dusk::dualscreen::beginHudCapture();
+#endif
+
     if (fapGmHIO_get2Ddraw()) {
         Mtx m4;
         cMtx_copy(j3dSys.getViewMtx(), m4);
@@ -2287,6 +2295,11 @@ int mDoGph_Painter() {
         dComIfGp_particle_draw2DmenuFore(&draw_info3);
         j3dSys.setViewMtx(m4);
     }
+
+#if PLATFORM_PC
+    // ...and the bottom-screen dashboard drawn after it.
+    dusk::dualscreen::endHudCapture();
+#endif
 
     #if DEBUG
     if (dJcame_c::get()) {

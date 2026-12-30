@@ -96,6 +96,10 @@ public:
     dMeter2Draw_c* getMeterDrawPtr() { return mpMeterDraw; }
     s16 getNowLifeGauge() { return mNowLifeGauge; }
     u8 getSubContents() { return mSubContentType; }
+#if PLATFORM_PC
+    dMeterSub_c* getSubContentsDlst() { return mpSubContents; }        // dual-screen companion
+    dMeterString_c* getSubSubContentsDlst() { return mpSubSubContents; }
+#endif
     u16 getSubContentsStringType() { return mSubContentsStringType; }
     bool isShowFlag(int i_no) { return field_0x1e6 & (1 << i_no); }
     void onShowFlag(int i_no) { field_0x1e6 |= (1 << i_no); }

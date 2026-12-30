@@ -168,6 +168,9 @@ public:
     virtual JUtility::TColor getBlack() const {
         return mBlack;
     }
+#ifdef PLATFORM_PC
+    JUtility::TColor getCornerColorRaw(int i_no) const { return mCornerColor[i_no]; }  // dual-screen companion
+#endif
     virtual JUtility::TColor getWhite() const {
         return mWhite;
     }

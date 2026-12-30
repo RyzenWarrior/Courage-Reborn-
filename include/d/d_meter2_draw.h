@@ -157,6 +157,37 @@ public:
     f32 mHeartsPosX;
     f32 mHeartsPosY;
     void applyHeartsTrans();
+    #if PLATFORM_PC
+    // Dual-screen companion (pc/src/dualscreen/meter_access.cpp, from Dusklight): live HUD
+    // state and panes, read by the bottom-screen dashboard.
+    f32 getButtonZAlpha() const { return mButtonZAlpha; }
+    const char* getActionTextA();
+    J2DPicture* getButtonBasePicture(int i_which);   // 0 = A, 1 = B, 2 = X, 3 = Y
+    J2DPane* getButtonPane(int i_which);             // 0 = A, 1 = B, 2 = X, 3 = Y
+    J2DPane* getCounterPane(int i_which);            // 0 = rupees, 1 = keys
+    const char* getActionTextB();
+    const char* getActionTextXY(int i_no);
+    J2DPane* getMidnaButtonPaneRaw();
+    J2DPane* getButtonCrossPane();
+    const char* getDpadLabel(int i_no);
+    void drawMidnaPikariAt(f32 i_posX, f32 i_posY);
+    J2DPane* getLightDropPane();
+    J2DPane* getVesselTearPane(int i_idx);
+    void drawVesselPikariForCompanion(const f32* i_tearX, const f32* i_tearY, f32 i_sizeScale);
+    void refreshVesselForCompanion();
+    static const int VESSEL_ALPHA_SAVE_COUNT = 35;  // light-drop parent, 2 SI parents, 16x2 tears
+    void pushVesselStateForCompanion(f32* o_alpha, f32* o_x, f32* o_y, f32* o_scale);
+    void popVesselStateForCompanion(const f32* i_alpha, const f32* i_x, const f32* i_y,
+        const f32* i_scale);
+    dKantera_icon_c* getKanteraMeter(int i_no);
+    bool isOxygenActive();
+    bool isItemUsable(int i_xy);
+    void forceCompanionAlpha();
+    bool isButtonClusterVisible();
+    int getHeartPictures(int i_no, J2DPicture** o_pics);
+    int getHeartState(int i_no);
+    f32 getLightDropAlpha();
+    #endif
 #endif
 
 private:

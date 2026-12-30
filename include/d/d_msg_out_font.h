@@ -41,6 +41,10 @@ public:
     COutFont_c(u8);
     void initialize();
     void setBlendAnime(J2DPicture*, s16);
+    // Static on PC: reads no members, and the dual-screen companion shares the table.
+#if PLATFORM_PC
+    static
+#endif
     const char* getBtiName(int);
 
     virtual ~COutFont_c();

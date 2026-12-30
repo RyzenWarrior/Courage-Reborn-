@@ -3,6 +3,9 @@
  * Framework - Scene Process Manager
  */
 
+#if PLATFORM_PC
+#include "cr/dualscreen/dualscreen.h"
+#endif
 #include "f_op/f_op_scene_mng.h"
 #include "JSystem/JUtility/JUTAssert.h"
 #include "f_op/f_op_scene_iter.h"
@@ -20,6 +23,10 @@ int fopScnM_ChangeReq(scene_class* i_scene, s16 i_procName, s16 param_3, u16 par
         return 0;
     }
 
+#if PLATFORM_PC
+    // The dual-screen companion's splash comes back on any change that leaves gameplay.
+    dusk::dualscreen::onSceneChangeReq(i_procName);
+#endif
     l_scnRqID = request_id;
     return 1;
 }
