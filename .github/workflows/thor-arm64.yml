@@ -66,6 +66,8 @@ jobs:
             -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
             "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
             -DCMAKE_BUILD_TYPE=Release \
+            -DFFI_INCLUDE_DIR=/usr/include/aarch64-linux-gnu \
+            -DFFI_LIBRARY=/usr/lib/aarch64-linux-gnu/libffi.so \
             -DSDL_X11_XFIXES=OFF \
             -DPC_MOD=ON \
             -DCR_AUGMENT_MANIFEST=ON \
